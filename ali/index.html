@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ نظام الرقابة الأبوية المتكامل</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* تنسيقات إضافية للتأكد من العمل */
+        * {
+            -webkit-box-sizing: border-box;
+            -moz-box-sizing: border-box;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* تحسينات للجوال */
+        @media (max-width: 768px) {
+            .role-cards {
+                flex-direction: column;
+            }
+            
+            .control-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .chat-box {
+                width: 95%;
+                height: 70vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="loading" class="loading-screen">
+        <div class="loader">
+            <div class="spinner">
+                <div class="dot1"></div>
+                <div class="dot2"></div>
+                <div class="dot3"></div>
+            </div>
+            <p>جاري تحميل النظام...</p>
+            <p class="loading-text" id="loadingText">تهيئة المكونات</p>
+        </div>
+    </div>
+
+    <!-- شاشة الدخول -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>نظام الرقابة الأبوية</h1>
+                <p class="subtitle">رقم المحادثة المشترك يربط الأب والطفل</p>
+            </div>
+
+            <div class="role-selection">
+                <div class="role-card active" data-role="parent">
+                    <div class="role-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3>الأب / الوالد</h3>
+                    <p>تحكم كامل + مراقبة</p>
+                    <div class="role-badge">تحكم كامل</div>
+                </div>
+                
+                <div class="role-card" data-role="child">
+                    <div class="role-icon">
+                        <i class="fas fa-child"></i>
+                    </div>
+                    <h3>الطفل</h3>
+                    <p>محادثة + متابعة</p>
+                    <div class="role-badge">واجهة الطفل</div>
+                </div>
+            </div>
+
+            <div class="room-section">
+                <div class="input-group">
+                    <label for="roomCode">
+                        <i class="fas fa-hashtag"></i>
+                        رقم المحادثة المشترك
+                    </label>
+                    <div class="code-input">
+                        <input type="text" id="roomCode" maxlength="6" placeholder="123456" value="123456">
+                        <button type="button" class="generate-btn" onclick="generateRoomCode()">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    <small class="hint">نفس الرقم يجب استخدامه من قبل الأب والطفل</small>
+                </div>
+                
+                <div class="connection-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <p>للاستخدام على Android، افتح هذا الرابط في Chrome ثم أضفه إلى الشاشة الرئيسية</p>
+                </div>
+            </div>
+
+            <button id="loginBtn" class="login-button">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>دخول إلى النظام</span>
+            </button>
+
+            <div class="instructions">
+                <h4><i class="fas fa-book"></i> طريقة الاستخدام:</h4>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <p>اختر دورك (أب أو طفل)</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <p>أدخل رقم المحادثة المشترك</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <p>الأب يمكنه رؤية شاشة الطفل والتحكم بها</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <p>يمكن للطرفين المحادثة النصية بحرية</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <p>الأب يتحكم كلياً بكمبيوتر الطفل</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الواجهة الرئيسية للأب -->
+    <div id="parentScreen" class="screen">
+        <div class="app-container">
+            <!-- الهيدر -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="menu-btn" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="app-info">
+                        <h2><i class="fas fa-user-tie"></i> لوحة تحكم الأب</h2>
+                        <div class="status-indicator">
+                            <span class="status-dot" id="parentStatusDot"></span>
+                            <span class="status-text" id="parentStatusText">جاري الاتصال...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <div class="room-info">
+                        <i class="fas fa-hashtag"></i>
+                        <span id="parentRoomCode">---</span>
+                    </div>
+                    <div class="time-info" id="parentTime">00:00:00</div>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- المحتوى الرئيسي -->
+            <main class="app-content">
+                <!-- قسم الشاشة الرئيسية -->
+                <section class="main-section">
+                    <div class="screen-header">
+                        <h3><i class="fas fa-desktop"></i> شاشة الطفل المباشرة</h3>
+                        <div class="screen-controls">
+                            <button class="screen-btn" onclick="captureScreen()">
+                                <i class="fas fa-camera"></i>
+                                <span>لقطة</span>
+                            </button>
+                            <button class="screen-btn" onclick="toggleFullScreen()">
+                                <i class="fas fa-expand"></i>
+                                <span>تكبير</span>
+                            </button>
+                            <button class="screen-btn" onclick="refreshScreen()">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>تحديث</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="screen-container">
+                        <div id="screenPlaceholder" class="screen-placeholder">
+                            <i class="fas fa-desktop"></i>
+                            <h3>جاري انتظار اتصال الطفل...</h3>
+                            <p>عندما يتصل الطفل بنفس رقم المحادثة، ستظهر شاشته هنا</p>
+                            <div class="connection-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="connectionProgress"></div>
+                                </div>
+                                <span>جاري البحث عن الطفل...</span>
+                            </div>
+                        </div>
+                        
+                        <div id="remoteScreen" class="remote-screen">
+                            <canvas id="screenCanvas"></canvas>
+                            <div class="screen-overlay" id="screenOverlay"></div>
+                        </div>
+                        
+                        <div class="screen-info">
+                            <div class="info-item">
+                                <i class="fas fa-clock"></i>
+                                <span>آخر تحديث: <span id="lastUpdate">--:--</span></span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-wifi"></i>
+                                <span>جودة: <span id="qualityStatus">---</span></span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-mouse-pointer"></i>
+                                <span>فأرة الطفل: <span id="mouseStatus">غير نشطة</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم المحادثة -->
+                <aside class="chat-section">
+                    <div class="chat-header">
+                        <h3><i class="fas fa-comments"></i> محادثة مباشرة مع الطفل</h3>
+                        <button class="close-chat" onclick="toggleChat()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="chat-messages" id="parentChat">
+                        <!-- الرسائل تظهر هنا -->
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <input type="text" id="parentMessageInput" 
+                               placeholder="اكتب رسالة للطفل..." 
+                               onkeypress="if(event.key === 'Enter') sendParentMessage()">
+                        <button class="send-btn" onclick="sendParentMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- لوحة التحكم -->
+                <section class="control-section">
+                    <div class="control-header">
+                        <h3><i class="fas fa-gamepad"></i> أدوات التحكم في جهاز الطفل</h3>
+                        <div class="control-mode">
+                            <span id="controlMode">وضع التحكم عن بعد</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-buttons" id="controlButtons">
+                        <!-- أزرار التحكم تظهر هنا -->
+                    </div>
+                    
+                    <div class="system-info">
+                        <h4><i class="fas fa-info-circle"></i> معلومات النظام</h4>
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <i class="fas fa-plug"></i>
+                                <div>
+                                    <h5>حالة الاتصال</h5>
+                                    <p id="systemConnection">غير متصل</p>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <h5>مدة الجلسة</h5>
+                                    <p id="sessionDuration">00:00</p>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <i class="fas fa-bolt"></i>
+                                <div>
+                                    <h5>آخر نشاط</h5>
+                                    <p id="lastActivity">--:--</p>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <i class="fas fa-chart-line"></i>
+                                <div>
+                                    <h5>سرعة الاستجابة</h5>
+                                    <p id="responseSpeed">---</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- الفوتر -->
+            <footer class="app-footer">
+                <div class="footer-content">
+                    <div class="device-info">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span id="deviceType">جاري التعرف على الجهاز...</span>
+                    </div>
+                    <div class="battery-info" id="batteryInfo">
+                        <i class="fas fa-battery-full"></i>
+                        <span>---</span>
+                    </div>
+                    <div class="version-info">
+                        <span>الإصدار 1.0.0 | نظام الرقابة الأبوية</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        
+        <!-- القائمة الجانبية -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>القائمة الرئيسية</h3>
+                <button class="close-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" onclick="showSection('control')">
+                    <i class="fas fa-gamepad"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('chat')">
+                    <i class="fas fa-comments"></i>
+                    <span>المحادثة</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('monitor')">
+                    <i class="fas fa-eye"></i>
+                    <span>المراقبة</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('history')">
+                    <i class="fas fa-history"></i>
+                    <span>السجلات</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showHelp()">
+                    <i class="fas fa-question-circle"></i>
+                    <span>المساعدة</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <div>
+                        <h5>الأب</h5>
+                        <p>صلاحية كاملة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- طبقة التعتيم للجوال -->
+        <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    </div>
+
+    <!-- واجهة الطفل -->
+    <div id="childScreen" class="screen">
+        <div class="child-container">
+            <!-- هيدر الطفل -->
+            <header class="child-header">
+                <div class="child-info">
+                    <h2><i class="fas fa-child"></i> واجهة الطفل</h2>
+                    <div class="child-status">
+                        <span class="status-dot" id="childStatusDot"></span>
+                        <span class="status-text" id="childStatusText">متصل بالأب</span>
+                    </div>
+                </div>
+                
+                <div class="child-controls">
+                    <div class="room-display">
+                        <i class="fas fa-hashtag"></i>
+                        <span id="childRoomCode">---</span>
+                    </div>
+                    <button class="child-logout" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- محتوى الطفل -->
+            <main class="child-content">
+                <!-- محادثة الطفل -->
+                <section class="child-chat">
+                    <div class="chat-header child">
+                        <h3><i class="fas fa-comments"></i> محادثة مع الأب</h3>
+                        <div class="parent-status">
+                            <span class="status-dot active"></span>
+                            <span>الأب متصل</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="childChat">
+                        <!-- رسائل الطفل تظهر هنا -->
+                    </div>
+                    
+                    <div class="chat-input-container child">
+                        <input type="text" id="childMessageInput" 
+                               placeholder="اكتب رسالة للأب..." 
+                               onkeypress="if(event.key === 'Enter') sendChildMessage()">
+                        <button class="send-btn" onclick="sendChildMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- معلومات النظام للطفل -->
+                <section class="child-info-panel">
+                    <div class="info-header">
+                        <h3><i class="fas fa-info-circle"></i> معلومات النظام</h3>
+                    </div>
+                    
+                    <div class="child-stats">
+                        <div class="stat-card">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <h4>وقت الاستخدام اليوم</h4>
+                                <p id="childUsageTime">00:00</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-desktop"></i>
+                            <div>
+                                <h4>التطبيق النشط</h4>
+                                <p id="activeApp">---</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-shield-alt"></i>
+                            <div>
+                                <h4>حالة المراقبة</h4>
+                                <p id="monitoringStatus">نشطة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <i class="fas fa-user-check"></i>
+                            <div>
+                                <h4>الأب</h4>
+                                <p id="parentOnlineStatus">متصل</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="child-alerts">
+                        <h4><i class="fas fa-bell"></i> إشعارات النظام</h4>
+                        <div class="alerts-list" id="childAlerts">
+                            <!-- الإشعارات تظهر هنا -->
+                        </div>
+                    </div>
+                    
+                    <div class="child-actions">
+                        <button class="action-btn" onclick="requestPermission('time')">
+                            <i class="fas fa-clock"></i>
+                            <span>طلب وقت إضافي</span>
+                        </button>
+                        <button class="action-btn" onclick="requestPermission('website')">
+                            <i class="fas fa-globe"></i>
+                            <span>طلب موقع جديد</span>
+                        </button>
+                        <button class="action-btn" onclick="reportProblem()">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>إبلاغ عن مشكلة</span>
+                        </button>
+                    </div>
+                </section>
+            </main>
+
+            <!-- فوتر الطفل -->
+            <footer class="child-footer">
+                <div class="footer-info">
+                    <div class="time-display" id="childTime">00:00:00</div>
+                    <div class="usage-warning" id="usageWarning">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>الوقت المتبقي: <span id="timeRemaining">--:--</span></span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- نافذة التحكم بالفأرة -->
+    <div id="mouseControl" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-mouse-pointer"></i> التحكم بفأرة الطفل</h3>
+                <button class="close-modal" onclick="closeModal('mouseControl')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="mouse-pad" id="mousePad">
+                    <div class="mouse-cursor" id="mouseCursor"></div>
+                </div>
+                <div class="mouse-controls">
+                    <button class="mouse-btn" onclick="sendMouseClick('left')">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <span>نقر أيسر</span>
+                    </button>
+                    <button class="mouse-btn" onclick="sendMouseClick('right')">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <span>نقر أيمن</span>
+                    </button>
+                    <button class="mouse-btn" onclick="sendMouseClick('double')">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <span>نقر مزدوج</span>
+                    </button>
+                </div>
+                <div class="keyboard-section">
+                    <h4><i class="fas fa-keyboard"></i> إرسال نص للطفل:</h4>
+                    <div class="keyboard-input">
+                        <input type="text" id="keyboardInput" placeholder="اكتب النص هنا...">
+                        <button class="send-keyboard" onclick="sendKeyboardText()">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>إرسال</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التطبيقات -->
+    <div id="appsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-window-restore"></i> التطبيقات النشطة على جهاز الطفل</h3>
+                <button class="close-modal" onclick="closeModal('appsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="apps-list" id="appsList">
+                    <!-- قائمة التطبيقات تظهر هنا -->
+                </div>
+                <div class="apps-actions">
+                    <button class="apps-btn" onclick="refreshApps()">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>تحديث القائمة</span>
+                    </button>
+                    <button class="apps-btn danger" onclick="closeAllApps()">
+                        <i class="fas fa-times-circle"></i>
+                        <span>إغلاق الكل</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الإعدادات -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> إعدادات النظام</h3>
+                <button class="close-modal" onclick="closeModal('settingsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <h4><i class="fas fa-shield-alt"></i> إعدادات الأمان</h4>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="autoLock" checked>
+                            <span>قفل تلقائي عند عدم النشاط</span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="screenRecording" checked>
+                            <span>تسجيل شاشة الطفل</span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="keyLogger" checked>
+                            <span>تسجيل ضغطات المفاتيح</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-group">
+                    <h4><i class="fas fa-clock"></i> إعدادات الوقت</h4>
+                    <div class="setting-item">
+                        <label>الحد اليومي لاستخدام الكمبيوتر:</label>
+                        <select id="dailyLimit">
+                            <option value="60">ساعة واحدة</option>
+                            <option value="120" selected>ساعتين</option>
+                            <option value="180">3 ساعات</option>
+                            <option value="240">4 ساعات</option>
+                            <option value="0">لا يوجد حد</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>أوقات السماح:</label>
+                        <div class="time-range">
+                            <input type="time" id="startTime" value="15:00">
+                            <span>إلى</span>
+                            <input type="time" id="endTime" value="21:00">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-group">
+                    <h4><i class="fas fa-globe"></i> إعدادات الإنترنت</h4>
+                    <div class="setting-item">
+                        <label>مواقع محظورة:</label>
+                        <div class="blocked-sites">
+                            <input type="text" id="newSite" placeholder="أدخل موقع لحظره">
+                            <button onclick="addBlockedSite()">حظر</button>
+                        </div>
+                        <div class="sites-list" id="blockedSitesList"></div>
+                    </div>
+                </div>
+                
+                <div class="settings-actions">
+                    <button class="save-btn" onclick="saveSettings()">
+                        <i class="fas fa-save"></i>
+                        <span>حفظ الإعدادات</span>
+                    </button>
+                    <button class="reset-btn" onclick="resetSettings()">
+                        <i class="fas fa-redo"></i>
+                        <span>استعادة الإعدادات الافتراضية</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الإشعارات -->
+    <div id="notification" class="notification">
+        <div class="notification-content">
+            <i class="fas fa-check-circle" id="notificationIcon"></i>
+            <div>
+                <h4 id="notificationTitle">تم بنجاح</h4>
+                <p id="notificationMessage">تم الإرسال بنجاح</p>
+            </div>
+            <button class="close-notification" onclick="closeNotification()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- الرسائل العاجلة -->
+    <div id="urgentMessage" class="urgent-message">
+        <div class="urgent-content">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <h4>رسالة عاجلة من الأب</h4>
+                <p id="urgentMessageText"></p>
+            </div>
+            <button class="acknowledge-btn" onclick="acknowledgeUrgent()">
+                <i class="fas fa-check"></i>
+                <span>تم الاستلام</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- أداة تسجيل الشاشة -->
+    <canvas id="screenRecorder" style="display: none;"></canvas>
+
+    <!-- السكريبتات -->
+    <script src="script.js"></script>
+    
+    <!-- تهيئة فورية -->
+    <script>
+        // تأكد من تحميل الصفحة بالكامل
+        window.addEventListener('load', function() {
+            console.log('✅ الصفحة تم تحميلها بالكامل');
+            
+            // إخفاء شاشة التحميل بعد 2 ثانية
+            setTimeout(function() {
+                document.getElementById('loading').style.display = 'none';
+                console.log('✅ تم إخفاء شاشة التحميل');
+                
+                // تهيئة النظام
+                initSystem();
+            }, 2000);
+        });
+        
+        // في حال وجود أخطاء
+        window.addEventListener('error', function(e) {
+            console.error('❌ خطأ في الصفحة:', e.message);
+            document.getElementById('loadingText').textContent = 'خطأ في التحميل، جاري الإصلاح...';
+        });
+    </script>
+</body>
+</html>
